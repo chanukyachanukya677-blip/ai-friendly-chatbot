@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FeelFusion | Next-Gen AI Companion & DMs</title>
+    <meta name="description" content="FeelFusion is your intelligent AI companion featuring Instagram DM-style chats, privacy controls, and real-time empathetic interactions.">
+    
+    <!-- Google Fonts: Outfit for Headers, Inter for Body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#07040d">
+    
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Cosmic Background Star Canvas & Glow Orbs -->
+    <canvas id="star-canvas"></canvas>
+    <div class="cosmic-bg"></div>
+
+    <!-- 1. SECURE PASSCODE & PRIVACY LOGIN SCREEN -->
+    <div class="full-screen-lock" id="full-login-screen">
+        <div class="login-card">
+            <div class="brand-logo-icon">💖⚡</div>
+            <h1 class="login-title">FeelFusion</h1>
+            <p class="login-subtitle">Your Next-Gen AI Companion & DMs</p>
+            
+            <form id="login-form" onsubmit="return false;">
+                <div class="login-field-group">
+                    <label class="input-label" for="auth-username"><i class="fas fa-user-shield"></i> Your Name / Username</label>
+                    <input type="text" id="auth-username" class="secure-input" placeholder="e.g. Alex" required autocomplete="off">
+                </div>
+
+                <div class="login-field-group">
+                    <label class="input-label" for="auth-passcode"><i class="fas fa-key"></i> Security PIN / Passcode (Optional)</label>
+                    <input type="password" id="auth-passcode" class="secure-input" placeholder="Enter PIN or Leave Blank" maxlength="12">
+                </div>
+
+                <!-- Embedded Privacy Settings inside Login -->
+                <div class="login-privacy-box">
+                    <div class="privacy-box-header">
+                        <span><i class="fas fa-lock"></i> Privacy & Security Controls</span>
+                    </div>
+                    <div class="privacy-toggle-row">
+                        <span>Local End-to-End Encryption</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="login-encryption-toggle" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="privacy-toggle-row">
+                        <span>Stealth Mode (Incognito Chat)</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="login-stealth-toggle">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="privacy-toggle-row">
+                        <span>Zero Analytics & Tracking</span>
+                        <label class="toggle-switch">
+                            <input type="checkbox" checked disabled>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="unlock-btn" id="auth-submit-btn">
+                    <i class="fas fa-bolt"></i> Unlock FeelFusion
+                </button>
+            </form>
+            
+            <div id="auth-status-msg" style="margin-top: 15px; font-size: 0.85rem; color: #ef4444; min-height: 20px; font-weight: 500;"></div>
+        </div>
+    </div>
+
+    <!-- 2. THREE-LINE HAMBURGER SIDEBAR DRAWER & OVERLAY -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <span class="sidebar-logo-icon">💖⚡</span>
+                <h2 class="sidebar-logo-title">FeelFusion</h2>
+            </div>
+            <button class="close-sidebar-btn" id="close-sidebar-btn" title="Close Menu">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" id="nav-new-chat">
+                <i class="fas fa-plus-circle"></i>
+                <span>New Chat</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-conversations">
+                <i class="fas fa-comments"></i>
+                <span>Saved DMs</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-personas">
+                <i class="fas fa-user-astronaut"></i>
+                <span>AI Persona Mode</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-journal">
+                <i class="fas fa-book-heart"></i>
+                <span>Mood Journal</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-privacy">
+                <i class="fas fa-shield-halved"></i>
+                <span>Privacy & Security</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-sos">
+                <i class="fas fa-heart-pulse" style="color: #ef4444;"></i>
+                <span>SOS Calm Mode</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile-badge">
+                <div class="user-avatar-circle" id="sidebar-user-avatar">F</div>
+                <div class="user-info">
+                    <span class="user-name" id="sidebar-user-name">Guest User</span>
+                    <span class="user-status"><i class="fas fa-shield"></i> Protected by FeelFusion</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 3. MAIN APPLICATION & INSTAGRAM DMS CHAT -->
+    <div class="app-container" id="main-app-container">
+        <main class="chat-main">
+            <!-- Header Bar -->
+            <header class="chat-header">
+                <!-- 3-Line Hamburger Trigger -->
+                <button class="hamburger-btn" id="menu-toggle" aria-label="Toggle Hamburger Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <!-- Persona Switcher -->
+                <div class="header-persona-selector" id="persona-toggle-btn">
+                    <div class="persona-avatar" id="active-persona-avatar">💙</div>
+                    <div class="persona-details">
+                        <div class="persona-name">
+                            <span id="active-persona-title">Best Friend</span>
+                            <i class="fas fa-chevron-down" style="font-size: 0.75rem; margin-left: 4px;"></i>
+                        </div>
+                        <span class="status-online">
+                            <span class="online-dot"></span> Online • Active Now
+                        </span>
+                    </div>
+
+                    <!-- Dropdown Options -->
+                    <div class="persona-dropdown" id="persona-dropdown-menu">
+                        <div class="persona-option active" data-role="friend">Best Friend 💙</div>
+                        <div class="persona-option" data-role="romantic">Romantic Partner 💖</div>
+                        <div class="persona-option" data-role="mentor">Empathetic Mentor 🦉</div>
+                        <div class="persona-option" data-role="sister">Sister 🌸</div>
+                        <div class="persona-option" data-role="brother">Brother 🤛</div>
+                        <div class="persona-option" data-role="mother">Mother 👩‍👧</div>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <button class="header-icon-btn" title="SOS Calm Mode" id="sos-btn" style="color: #ef4444;">
+                        <i class="fas fa-heart-pulse"></i>
+                    </button>
+                    <button class="header-icon-btn" title="Settings & Privacy" id="settings-btn">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Messages Window (Insta DM Style) -->
+            <div class="messages-container" id="messages-container">
+                <!-- Initial Welcome AI Message -->
+                <div class="message-wrapper ai">
+                    <div class="msg-avatar">⚡</div>
+                    <div class="msg-bubble-card">
+                        <p>Hey! Welcome to <strong>FeelFusion</strong> 💖</p>
+                        <p>I'm your intelligent AI companion. How are you feeling today?</p>
+                        <div class="msg-meta">
+                            <span>Just now</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-Time Typing Indicator -->
+            <div class="typing-indicator-container" id="typing-indicator">
+                <div class="msg-avatar" style="margin-left: 24px;">⚡</div>
+                <div class="typing-bubble">
+                    <span style="font-size: 0.75rem; color: var(--text-muted); margin-right: 6px;">FeelFusion is typing</span>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+
+            <!-- Chat Input Area -->
+            <div class="chat-input-area">
+                <div class="input-container">
+                    <button class="input-action-btn" id="image-upload-btn" title="Attach Photo">
+                        <i class="fas fa-image"></i>
+                    </button>
+                    <input type="file" id="image-upload" accept="image/*" style="display: none;">
+                    
+                    <button class="input-action-btn" id="voice-record-btn" title="Hold/Click to Voice Note">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+
+                    <textarea id="chat-input-field" placeholder="Message FeelFusion... (Double-tap any bubble to heart)" rows="1"></textarea>
+
+                    <button class="send-msg-btn" id="send-msg-btn" title="Send Message">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 4. MODALS (SETTINGS & PRIVACY, MOOD JOURNAL, CONVERSATIONS) -->
+    <div class="modal-overlay" id="modal-overlay"></div>
+
+    <!-- Settings & Privacy Modal -->
+    <div class="modal-card" id="settings-modal">
+        <div class="modal-header">
+            <h2 class="modal-title"><i class="fas fa-sliders" style="color: var(--primary);"></i> Settings & Privacy</h2>
+            <button class="close-modal-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-content">
+            <div class="setting-row">
+                <label class="setting-label">Identity Context (For AI Accuracy)</label>
+                <select class="setting-select" id="user-identity-selector">
+                    <option value="friend">Male / Female Best Friend</option>
+                    <option value="partner">Romantic Partner</option>
+                    <option value="brother">Brother / Sister</option>
+                    <option value="student">Student / Professional</option>
+                </select>
+            </div>
+
+            <div class="setting-row">
+                <label class="setting-label">Glider App Theme</label>
+                <select class="setting-select" id="theme-selector">
+                    <option value="cosmic">Cosmic Obsidian (Default)</option>
+                    <option value="neon">Neon Cyberpunk</option>
+                    <option value="love">Romantic Pulse</option>
+                </select>
+            </div>
+
+            <div class="setting-row">
+                <label class="setting-label">Encrypted Storage</label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="modal-encryption-toggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <label class="setting-label">Stealth Mode (Zero Chat History Saved)</label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="modal-stealth-toggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row" style="margin-top: 10px;">
+                <button class="danger-btn" id="clear-data-btn">
+                    <i class="fas fa-trash-alt"></i> Clear All Saved Chat Data
+                </button>
+            </div>
+
+            <!-- API Keys Container - SECURELY HIDDEN FROM PUBLIC VIEW -->
+            <div class="api-keys-hidden-container">
+                <input type="password" id="openai-api-key" value="hidden">
+                <input type="password" id="gemini-api-key" value="hidden">
+            </div>
+        </div>
+    </div>
+
+    <!-- Conversations History Modal -->
+    <div class="modal-card" id="conversations-modal">
+        <div class="modal-header">
+            <h2 class="modal-title"><i class="fas fa-comments" style="color: var(--primary);"></i> Saved DMs History</h2>
+            <button class="close-modal-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-content" id="conversations-list-content">
+            <p style="color: var(--text-muted); font-size: 0.9rem;">No archived conversations yet.</p>
+        </div>
+    </div>
+
+    <!-- Mood Journal Modal -->
+    <div class="modal-card" id="journal-modal">
+        <div class="modal-header">
+            <h2 class="modal-title"><i class="fas fa-book-heart" style="color: var(--primary);"></i> FeelFusion Journal</h2>
+            <button class="close-modal-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-content">
+            <textarea id="journal-text-input" class="setting-input" style="height: 100px; resize: none; margin-bottom: 12px;" placeholder="Reflect on your mood today..."></textarea>
+            <div style="display: flex; gap: 10px;">
+                <select id="journal-mood-select" class="setting-select" style="flex: 1;">
+                    <option value="Happy 😊">Happy 😊</option>
+                    <option value="Calm 😌">Calm 😌</option>
+                    <option value="Stressed 😩">Stressed 😩</option>
+                    <option value="Sad 😢">Sad 😢</option>
+                </select>
+                <button class="unlock-btn" id="save-journal-entry-btn" style="flex: 1; padding: 10px;">Save Entry</button>
+            </div>
+            <div id="journal-entries-list" style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-msg" id="toast-msg">Notification Message</div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="script.js"></script>
+
+    <!-- PWA Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(reg => console.log('FeelFusion ServiceWorker Active:', reg.scope))
+                    .catch(err => console.log('ServiceWorker failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>

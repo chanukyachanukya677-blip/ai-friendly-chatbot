@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="cosmic">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>FeelFusion | AI Companion & Spotify DMs</title>
+    <meta name="description" content="FeelFusion featuring Gmail login, automatic chat backup & restore, facial mood recognition, and Spotify music planner. Developed by LH Innovations.">
+    
+    <!-- Google Fonts: Outfit for Headers, Inter for Body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#07040d">
+    
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body data-theme="cosmic">
+
+    <!-- Cosmic Background Star Canvas & Glow Orbs -->
+    <canvas id="star-canvas"></canvas>
+    <div class="cosmic-bg"></div>
+
+    <!-- 1. GMAIL LOGIN & SECURITY SCREEN WITH CREATE ACCOUNT -->
+    <div class="full-screen-lock" id="full-login-screen">
+        <div class="login-card">
+            <div class="brand-logo-icon">
+                <img src="lh_logo.png" alt="LH Innovations" class="login-brand-logo">
+            </div>
+            <h1 class="login-title">FeelFusion AI</h1>
+            <p class="login-subtitle">Next-Gen AI Companion & DMs</p>
+            
+            <div class="developer-badge-glow">
+                <span class="dev-tag-text">DEVELOPED BY <strong>LH INNOVATIONS</strong></span>
+            </div>
+
+            <!-- Auth Mode Switcher Tabs -->
+            <div class="auth-tabs-header">
+                <button type="button" class="auth-tab-btn active" id="tab-login-btn">Gmail Login</button>
+                <button type="button" class="auth-tab-btn" id="tab-signup-btn">Create Account</button>
+            </div>
+            
+            <!-- Gmail Login Form -->
+            <form id="login-form" class="auth-form active" onsubmit="return false;">
+                <div class="login-field-group">
+                    <label class="input-label" for="auth-email"><i class="fab fa-google"></i> Gmail Address / Username</label>
+                    <input type="text" id="auth-email" class="secure-input" placeholder="user@gmail.com" required autocomplete="off">
+                </div>
+
+                <div class="login-field-group">
+                    <label class="input-label" for="auth-passcode"><i class="fas fa-key"></i> Passcode / Password</label>
+                    <input type="password" id="auth-passcode" class="secure-input" placeholder="Enter PIN or Password" maxlength="20" required>
+                </div>
+
+                <button type="submit" class="unlock-btn" id="auth-submit-btn">
+                    <i class="fas fa-lock-open"></i> Unlock & Restore Chat Backup
+                </button>
+            </form>
+
+            <!-- Create Account Form -->
+            <form id="signup-form" class="auth-form" onsubmit="return false;">
+                <div class="login-field-group">
+                    <label class="input-label" for="signup-fullname"><i class="fas fa-user"></i> Full Name</label>
+                    <input type="text" id="signup-fullname" class="secure-input" placeholder="e.g. Alex Sharma" required autocomplete="off">
+                </div>
+
+                <div class="login-field-group">
+                    <label class="input-label" for="signup-email"><i class="fab fa-google"></i> Gmail Address</label>
+                    <input type="text" id="signup-email" class="secure-input" placeholder="user@gmail.com" required autocomplete="off">
+                </div>
+
+                <div class="login-field-group">
+                    <label class="input-label" for="signup-passcode"><i class="fas fa-lock"></i> Set Security Passcode</label>
+                    <input type="password" id="signup-passcode" class="secure-input" placeholder="Set secure PIN or password" required minlength="4">
+                </div>
+
+                <button type="submit" class="unlock-btn" id="signup-submit-btn">
+                    <i class="fas fa-user-plus"></i> Create Account & Open App
+                </button>
+            </form>
+            
+            <div id="auth-status-msg" style="margin-top: 15px; font-size: 0.85rem; color: #ef4444; min-height: 20px; font-weight: 500;"></div>
+        </div>
+    </div>
+
+    <!-- 2. THREE-LINE HAMBURGER SIDEBAR DRAWER & OVERLAY -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+    
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <img src="CH_logo.png" alt="CH Logo" class="sidebar-CH-logo">
+                <h2 class="sidebar-logo-title">FeelFusion</h2>
+            </div>
+            <button class="close-sidebar-btn" id="close-sidebar-btn" title="Close Menu">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" id="nav-new-chat">
+                <i class="fas fa-plus-circle"></i>
+                <span>New Chat</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-ai-companion">
+                <i class="fas fa-robot" style="color: #a855f7;"></i>
+                <span>Smart AI Companion</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-counselor">
+                <i class="fas fa-brain" style="color: #ec4899;"></i>
+                <span>Empathetic Counselor</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-creative">
+                <i class="fas fa-pen-nib" style="color: #3b82f6;"></i>
+                <span>Creative & Writing Tool</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-spotify-planner">
+                <i class="fas fa-music" style="color: #1db954;"></i>
+                <span>AI Mood Songs Planner</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-spotify">
+                <i class="fab fa-spotify" style="color: #1db954;"></i>
+                <span>Spotify Music Player</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-camera-scan">
+                <i class="fas fa-camera"></i>
+                <span>Camera Mood Scan</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-mentor">
+                <i class="fas fa-graduation-cap"></i>
+                <span>AI Mentor Mode</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-relation-editor">
+                <i class="fas fa-user-pen"></i>
+                <span>Opposite Companion Profile & DP</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-conversations">
+                <i class="fas fa-comments"></i>
+                <span>Saved DMs & History Backup</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-user-profile">
+                <i class="fas fa-user-circle"></i>
+                <span>My Profile & Gmail Details</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-privacy">
+                <i class="fas fa-shield-halved"></i>
+                <span>Security & Settings</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-sos">
+                <i class="fas fa-heart-pulse" style="color: #ef4444;"></i>
+                <span>SOS Emergency Alert</span>
+            </a>
+            <a href="#" class="nav-item" id="nav-logout" style="margin-top: 10px; color: #ef4444;">
+                <i class="fas fa-right-from-bracket"></i>
+                <span>Lock / Logout Session</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile-badge" id="sidebar-profile-trigger" style="cursor: pointer;" title="Edit Profile">
+                <div class="user-avatar-circle" id="sidebar-user-avatar">
+                    <img src="" id="sidebar-user-avatar-img" class="user-avatar-img hidden" alt="User Avatar">
+                    <span id="sidebar-avatar-initials">F</span>
+                </div>
+                <div class="user-info">
+                    <span class="user-name" id="sidebar-user-name">Guest User</span>
+                    <span class="user-status"><i class="fas fa-shield"></i> Protected by LH Innovations</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 3. MAIN APPLICATION & INSTAGRAM DMS CHAT -->
+    <div class="app-container" id="main-app-container">
+        <main class="chat-main">
+            <!-- 1ST TOP NAVIGATION HEADER BAR (RESTORED & FULLY WORKING) -->
+            <header class="chat-header">
+                <!-- 3-Line Hamburger Menu Trigger -->
+                <button class="hamburger-btn" id="menu-toggle" aria-label="Toggle Hamburger Menu">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <!-- Persona & Companion Switcher -->
+                <div class="header-persona-selector" id="persona-toggle-btn">
+                    <div class="persona-avatar" id="active-persona-avatar">
+                        <img src="" id="active-persona-avatar-img" class="persona-avatar-img hidden" alt="Companion">
+                        <span id="active-persona-emoji">⚡</span>
+                    </div>
+                    <div class="persona-details">
+                        <div class="persona-name">
+                            <span id="active-persona-title">Smart AI Companion</span>
+                            <i class="fas fa-chevron-down" style="font-size: 0.75rem; margin-left: 4px;"></i>
+                        </div>
+                        <span class="status-online">
+                            <span class="online-dot"></span> Active Now • <span id="current-mood-tag">Calm 😌</span>
+                        </span>
+                    </div>
+
+                    <!-- Dropdown Options -->
+                    <div class="persona-dropdown" id="persona-dropdown-menu">
+                        <div class="persona-dropdown-header">
+                            <span>Select Companion Mode</span>
+                            <button id="edit-relation-btn" class="mini-icon-btn" title="Edit Companion Profile & DP"><i class="fas fa-pen"></i> Edit DP</button>
+                        </div>
+                        <div class="persona-option active" data-role="smart">Smart AI Companion ⚡</div>
+                        <div class="persona-option" data-role="counselor">Empathetic Counselor 🧠</div>
+                        <div class="persona-option" data-role="creative">Writing & Creative Tool ✍️</div>
+                        <div class="persona-option" data-role="coach">Mindset & Life Coach 🌟</div>
+                        <div class="persona-option" data-role="friend">Best Friend 💙</div>
+                        <div class="persona-option" data-role="romantic">Romantic Partner 💖</div>
+                        <div class="persona-option" data-role="sister">Sister 🌸</div>
+                        <div class="persona-option" data-role="brother">Brother 🤛</div>
+                        <div class="persona-option" data-role="mother">Mother 👩‍👧</div>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <button class="header-icon-btn" title="Toggle AI Voice Output (On/Off)" id="header-voice-btn">
+                        <i class="fas fa-volume-up" id="header-voice-icon"></i>
+                    </button>
+                    <button class="header-icon-btn" title="Camera Face Mood Scan" id="header-camera-btn">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <button class="header-icon-btn" title="Spotify Mood Music" id="header-spotify-btn" style="color: #1db954;">
+                        <i class="fab fa-spotify"></i>
+                    </button>
+                    <button class="header-icon-btn" title="SOS Emergency Alert" id="sos-btn" style="color: #ef4444;">
+                        <i class="fas fa-heart-pulse"></i>
+                    </button>
+                    <button class="header-icon-btn" title="Security & Settings" id="settings-btn">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Messages Window (Insta DM Style) -->
+            <div class="messages-container" id="messages-container">
+                <!-- Initial Welcome AI Message -->
+                <div class="message-wrapper ai">
+                    <div class="msg-avatar">⚡</div>
+                    <div class="msg-bubble-card">
+                        <p>Hey! Welcome to <strong>FeelFusion AI</strong> 💖</p>
+                        <p>Gmail backup, camera facial mood scan, and adaptive mood relief songs are active!</p>
+                        <div class="msg-meta">
+                            <span>Just now</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-Time Typing Indicator -->
+            <div class="typing-indicator-container" id="typing-indicator">
+                <div class="msg-avatar" style="margin-left: 24px;">⚡</div>
+                <div class="typing-bubble">
+                    <span style="font-size: 0.75rem; color: var(--text-muted); margin-right: 6px;">FeelFusion is typing</span>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+            </div>
+
+            <!-- Chat Input Area -->
+            <div class="chat-input-area">
+                <div class="input-container">
+                    <button class="input-action-btn" id="image-upload-btn" title="Attach Photo">
+                        <i class="fas fa-image"></i>
+                    </button>
+                    <input type="file" id="image-upload" accept="image/*" style="display: none;">
+                    
+                    <button class="input-action-btn" id="voice-record-btn" title="Click mic to start speech-to-text typing mode">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+
+                    <div class="input-field-wrapper">
+                        <textarea id="chat-input-field" placeholder="Message FeelFusion... (Double-tap bubble to heart)" rows="1"></textarea>
+                    </div>
+
+                    <button class="send-msg-btn" id="send-msg-btn" title="Send Message">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. HIGHLIGHTED BOTTOM NAVIGATION BAR (DEVELOPED BY LH INNOVATIONS ONLY) -->
+            <footer class="bottom-nav-bar brand-only">
+                <div class="lh-nav-brand highlight-bold">
+                    <img src="lh_logo.png" alt="LH Logo" class="lh-bottom-logo">
+                    <span class="lh-bottom-text-bold">DEVELOPED BY <strong>LH INNOVATIONS</strong></span>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <!-- 5. MODALS & OVERLAYS -->
+    <div class="modal-overlay" id="modal-overlay"></div>
+
+    <!-- Settings & Privacy Modal -->
+    <div class="modal-card" id="settings-modal">
+        <div class="modal-header">
+            <h2 class="modal-title"><i class="fas fa-sliders" style="color: var(--primary);"></i> Security & Settings</h2>
+            <button class="close-modal-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-content">
+            <div class="setting-row">
+                <label class="setting-label">Identity Context (For AI Persona)</label>
+                <select class="setting-select" id="user-identity-selector">
+                    <option value="smart">Smart AI Companion ⚡</option>
+                    <option value="counselor">Empathetic Counselor 🧠</option>
+                    <option value="creative">Writing & Creative Tool ✍️</option>
+                    <option value="friend">Male / Female Best Friend</option>
+                    <option value="partner">Romantic Partner</option>
+                    <option value="student">Student / Professional</option>
+                </select>
+            </div>
+
+            <!-- Chat Themes Selection -->
+            <div class="setting-row">
+                <label class="setting-label">Chat Theme Palette</label>
+                <select class="setting-select" id="theme-selector">
+                    <option value="cosmic">Cosmic Obsidian (Dark)</option>
+                    <option value="light">Soft Pure Light (Light Mode)</option>
+                    <option value="neon">Neon Cyberpunk</option>
+                    <option value="sunset">Sunset Glow</option>
+                    <option value="emerald">Emerald Forest & Ocean (Theme 1)</option>
+                    <option value="midnight">Midnight Royal Amethyst (Theme 2)</option>
+                </select>
+            </div>
+
+            <!-- Language Mode Selection (Settings Exclusive) -->
+            <div class="setting-row">
+                <label class="setting-label">Language Mode</label>
+                <select class="setting-select" id="language-mode-select">
+                    <option value="auto">✨ Auto-Detect (EN, TE, Tenglish, HI)</option>
+                    <option value="tenglish">🇮🇳 Tenglish (Telugu in English Script)</option>
+                    <option value="telugu">🇮🇳 Telugu (తెలుగు)</option>
+                    <option value="hindi">🇮🇳 Hindi (हिंदी)</option>
+                    <option value="english">🇺🇸 English</option>
+                </select>
+            </div>
+
+            <div class="setting-row">
+                <label class="setting-label">AI Voice Output (Text-to-Speech)</label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="modal-tts-toggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <label class="setting-label">Encrypted Local Storage</label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="modal-encryption-toggle" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row">
+                <label class="setting-label">Stealth Mode (Zero Chat Saved)</label>
+                <label class="toggle-switch">
+                    <input type="checkbox" id="modal-stealth-toggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <div class="setting-row" style="margin-top: 10px;">
+                <button class="danger-btn" id="clear-data-btn">
+                    <i class="fas fa-trash-alt"></i> Clear All Saved Chat & Profile Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Profile & Details Modal -->
+    <div class="modal-card" id="user-profile-modal">
+        <div class="modal-header">
+            <h2 class="modal-title"><i class="fas fa-id-card" style="color: var(--primary);"></i> My Profile & Details</h2>
+            <button class="close-modal-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-content">
+            <div class="profile-edit-header">
+                <div class="profile-photo-container">
+                    <img id="profile-modal-photo" src="" class="profile-modal-img hidden" alt="User photo">
+                    <div id="profile-modal-avatar-fallback" class="profile-modal-initials">U</div>
+                    <button class="upload-photo-badge" id="trigger-photo-upload-btn" title="Upload Custom Photo">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <input type="file" id="user-photo-input" accept="image/*" style="display: none;">
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 6px;">Click camera icon to set your profile DP</p>
+            </div>
+
+            <div class="setting-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+                <label class="setting-label">Display Name</label>
+                <input type="text" id="profile-edit-name" class="setting-input" placeholder="Your Name">
+            </div>
+
+            <div class="setting-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+                <label class="setting-label">Gmail Address</label>
+                <input type="email" id="profile-edit-email" class="setting-input" placeholder="user@gmail.com" readonly>
+            </div>
+
+            <div class="setting-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+                <label class="setting-label">Bio / Emotional Status</label>
+                <input type="text" id="profile-edit-bio" class="setting-input" placeholder="e.g. Living in good vibes 💖">
+            </div>
+
+            <div class="setting-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+                <label class="setting-label">Emergency SOS Contact Number / Name</label>
+                <input type="text" id="profile-edit-emergency" class="setting-input" placeholder="e.g. Mom (+1 555-0199)">
+            </div>
+
+            <button class="unlock-btn" id="save-user-profile-btn" style="margin-top: 15px;">
+                <i class="fas fa-save"></i> Save Profile Details
+            </button>
+        </div>
+    </div>
+
+    <!-- Edit Companion Profile & Custom DP Photo Modal -->
+    <div class="modal-card" id="edit-relation-modal">
+        <div class="modal-header">
+            <h2 class="modal-title"><i class="fas fa-user-pen" style="color: var(--primary);"></i> Edit Opposite Companion Profile & DP</h2>
+            <button class="close-modal-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-content">
+            <div class="profile-edit-header">
+                <div class="profile-photo-container">
+                    <img id="relation-modal-photo" src="" class="profile-modal-img hidden" alt="Companion photo">
+                    <div id="relation-modal-avatar-fallback" class="profile-modal-initials">⚡</div>
+                    <button class="upload-photo-badge" id="trigger-relation-photo-btn" title="Upload Companion DP Photo">
+                        <i class="fas fa-camera"></i>
+                    </button>
+                    <input type="file" id="relation-photo-input" accept="image/*" style="display: none;">
+                </div>
+                <p style="font-size: 0.8rem; color: var(--primary); font-weight: 600; margin-top: 6px;">Click camera icon to upload DP for opposite person 📷</p>
+            </div>
+
+            <div class="setting-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+                <label class="setting-label">Companion Display Name</label>
+                <input type="text" id="relation-edit-name" class="setting-input" placeholder="e.g. Rahul / Priya / Smart AI / Mom">
+            </div>
+
+            <div class="setting-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+                <label class="setting-label">Companion Mode / Role</label>
+                <select class="setting-select" id="relation-edit-role" style="width: 100%;">
+                    <option value="smart">Smart AI Companion ⚡</option>
+                    <option value="counselor">Empathetic Counselor 🧠</option>
+                    <option value="creative">Writing & Creative Tool ✍️</option>
+                    <option value="coach">Mindset & Life Coach 🌟</option>
+                    <option value="friend">Best Friend 💙</option>
+                    <option value="romantic">Romantic Partner 💖</option>
+                    <option value="sister">Sister 🌸</option>
+                    <option value="brother">Brother 🤛</option>
+                    <option value="mother">Mother 👩‍👧</option>
+                </select>
+            </div>
+
+            <div class="setting-row" style="flex-direction: column; align-items: flex-start; gap: 6px;">
+                <label class="setting-label">Avatar Emoji (If DP photo not uploaded)</label>
+                <input type="text" id="relation-edit-avatar" class="setting-input" placeholder="e.g. ⚡, 🧠, ✍️, 🌟, 💙, 💖, 🌸, 🤛, 👩‍👧">
+            </div>
+
+            <button class="unlock-btn" id="save-relation-btn" style="margin-top: 15px;">
+                <i class="fas fa-check"></i> Save Companion Profile & DP
+            </button>
+        </div>
+    </div>
+
+    <!-- Camera Face Recognition & Mood Detection Modal -->
+    <div class="modal-card" id="camera-scan-modal">
+        <div class="modal-header">
+            <h2 class="modal-title"><i class="fas fa-camera-retro" style="color: var(--primary);"></i> Facial Mood Detection</h2>
+            <button class="close-modal-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-content text-center">
+            <div class="camera-preview-wrapper">
+                <video id="camera-video" autoplay playsinline muted></video>
+                <canvas id="camera-canvas"></canvas>
+                
+                <div class="face-scan-overlay">
+                    <div class="target-box">
+                        <div class="corner top-left"></div>
+                        <div class="corner top-right"></div>
+                        <div class="corner bottom-left"></div>
+                        <div class="corner bottom-right"></div>
+                        <div class="scan-laser-line"></div>
+                    </div>
+                </div>
+
+                <div class="scan-status-badge" id="scan-status-text">
+                    <i class="fas fa-spinner fa-spin"></i> Aligning face for emotion scan...
+                </div>
+            </div>
+
+            <div class="detected-mood-display hidden" id="detected-mood-result">
+                <div class="detected-emoji" id="result-emoji">😊</div>
+                <h3 class="detected-title" id="result-mood-name">Happy & Positive</h3>
+                <p class="detected-desc" id="result-mood-desc">Your facial analysis shows joyful expressions! FeelFusion has updated your vibe.</p>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="unlock-btn" id="trigger-scan-act-btn" style="flex: 1;">
+                    <i class="fas fa-eye"></i> Analyze Emotion
+                </button>
+                <button class="unlock-btn" id="spotify-auto-play-btn" style="flex: 1; background: #1db954; display: none;">
+                    <i class="fab fa-spotify"></i> Play AI Mood Music
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spotify Multi-Language Music Player & AI Mood Songs Planner Modal -->
+    <div class="modal-card" id="spotify-modal">
+        <div class="modal-header">
+            <h2 class="modal-title"><i class="fab fa-spotify" style="color: #1db954;"></i> Spotify & AI Mood Songs Planner</h2>
+            <button class="close-modal-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-content">
+            <!-- Camera Mood Scan & Auto Play Quick Action -->
+            <div class="spotify-hero-banner">
+                <div class="hero-info">
+                    <h3>AI Mood Songs Planner</h3>
+                    <p>Detect face emotion via camera and generate matching song playlists across languages!</p>
+                </div>
+                <button class="spotify-scan-btn" id="spotify-trigger-scan-btn">
+                    <i class="fas fa-camera"></i> Scan Mood & Play
+                </button>
+            </div>
+
+            <!-- Language & Mood Filters -->
+            <div class="spotify-controls-bar">
+                <select class="setting-select" id="spotify-lang-selector">
+                    <option value="all">All Languages 🌍</option>
+                    <option value="telugu">Telugu 🇮🇳</option>
+                    <option value="tenglish">Tenglish 🇮🇳</option>
+                    <option value="english">English 🇺🇸</option>
+                    <option value="hindi">Hindi 🇮🇳</option>
+                    <option value="tamil">Tamil 🇮🇳</option>
+                    <option value="punjabi">Punjabi 🇮🇳</option>
+                </select>
+
+                <select class="setting-select" id="spotify-mood-selector">
+                    <option value="all">All Moods ✨</option>
+                    <option value="Happy">Happy 😊</option>
+                    <option value="Calm">Calm & Relaxing 🧘</option>
+                    <option value="Stressed">De-Stress & Relief 🌊</option>
+                    <option value="Energetic">Energetic Beats ⚡</option>
+                    <option value="Romantic">Romantic Vibes 💖</option>
+                    <option value="Lonely">Comforting & Healing 🍃</option>
+                </select>
+            </div>
+
+            <!-- Song List -->
+            <div class="spotify-playlist" id="spotify-song-list">
+                <!-- Dynamically Populated Songs -->
+            </div>
+
+            <!-- Built-In Spotify Audio Player Bar with Working Controls -->
+            <div class="spotify-player-bar hidden" id="spotify-player-bar">
+                <div class="player-album-art" id="player-art">🎵</div>
+                <div class="player-song-info">
+                    <span class="player-title" id="player-song-title">Select a Song</span>
+                    <span class="player-artist" id="player-song-artist">Spotify Mood AI</span>
+                    
+                    <!-- Scrub & Scrubber Bar -->
+                    <div class="player-progress-container">
+                        <span class="player-time-current" id="player-time-current">0:00</span>
+                        <input type="range" class="player-scrubber" id="player-scrubber" min="0" max="100" value="0">
+                        <span class="player-time-total" id="player-time-total">3:30</span>
+                    </div>
+                </div>
+
+                <div class="player-controls">
+                    <button class="player-btn" id="player-prev-btn" title="Previous Track"><i class="fas fa-step-backward"></i></button>
+                    <button class="player-btn play-main" id="player-play-btn" title="Play/Pause"><i class="fas fa-play" id="player-play-icon"></i></button>
+                    <button class="player-btn" id="player-next-btn" title="Next Track"><i class="fas fa-step-forward"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Mentor Page View Modal -->
+    <div class="modal-card" id="mentor-modal">
+        <div class="modal-header">
+            <h2 class="modal-title"><i class="fas fa-graduation-cap" style="color: var(--primary);"></i> AI Empathetic Mentor</h2>
+            <button class="close-modal-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-content">
+            <div class="mentor-hero-card">
+                <div class="mentor-icon">🦉</div>
+                <div class="mentor-hero-text">
+                    <h3 id="mentor-daily-title">"Your Mind is Your Greatest Superpower"</h3>
+                    <p id="mentor-daily-quote">Every challenge is a stepping stone to your future self. Take a moment to reflect and reset.</p>
+                </div>
+            </div>
+
+            <div class="mentor-actions-grid">
+                <button class="mentor-grid-btn" id="mentor-btn-breathe">
+                    <i class="fas fa-wind"></i>
+                    <span>4-7-8 Deep Breathing</span>
+                </button>
+                <button class="mentor-grid-btn" id="mentor-btn-focus">
+                    <i class="fas fa-bullseye"></i>
+                    <span>Focus & Clarity</span>
+                </button>
+                <button class="mentor-grid-btn" id="mentor-btn-stress">
+                    <i class="fas fa-shield-heart"></i>
+                    <span>Overcome Anxiety</span>
+                </button>
+                <button class="mentor-grid-btn" id="mentor-btn-growth">
+                    <i class="fas fa-seedling"></i>
+                    <span>Personal Growth</span>
+                </button>
+            </div>
+
+            <!-- Guided Breathing Exercise Circle Widget -->
+            <div class="breathing-widget-container hidden" id="breathing-widget">
+                <h4 style="margin-bottom: 12px; color: var(--primary);">4-7-8 Calming Breathing Exercise</h4>
+                <div class="breathing-circle-outer">
+                    <div class="breathing-circle" id="breathing-circle">
+                        <span id="breathing-state-label">Inhale</span>
+                    </div>
+                </div>
+                <p id="breathing-timer-text" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 10px;">Inhale slowly through your nose (4s)...</p>
+                <button class="unlock-btn" id="stop-breathing-btn" style="margin-top: 10px; background: rgba(239, 68, 68, 0.2); border-color: #ef4444;">Stop Exercise</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Saved DMs History & Backup Modal -->
+    <div class="modal-card" id="conversations-modal">
+        <div class="modal-header">
+            <h2 class="modal-title"><i class="fas fa-comments" style="color: var(--primary);"></i> Saved DMs & Backup History</h2>
+            <button class="close-modal-btn"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-content" id="conversations-list-content">
+            <!-- Dynamically Rendered Contact DM List -->
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-msg" id="toast-msg">Notification Message</div>
+
+    <!-- Audio Element for Spotify Preview Playback -->
+    <audio id="spotify-audio-player" style="display: none;"></audio>
+
+    <!-- Main JavaScript Logic -->
+    <script src="script.js"></script>
+
+    <!-- PWA Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(reg => console.log('FeelFusion ServiceWorker Active:', reg.scope))
+                    .catch(err => console.log('ServiceWorker failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>
